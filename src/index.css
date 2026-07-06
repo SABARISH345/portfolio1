@@ -1,0 +1,348 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Outfit", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Global Color Overrides for Manga Paper / Night Ink theme integration */
+  --color-white: var(--custom-white);
+  --color-slate-50: var(--custom-slate-50);
+  --color-slate-100: var(--custom-slate-100);
+  --color-slate-200: var(--custom-slate-200);
+  --color-slate-300: var(--custom-slate-300);
+  --color-slate-400: var(--custom-slate-400);
+  --color-slate-500: var(--custom-slate-500);
+  --color-slate-600: var(--custom-slate-600);
+  --color-slate-700: var(--custom-slate-700);
+  --color-slate-800: var(--custom-slate-800);
+  --color-slate-900: var(--custom-slate-900);
+  --color-slate-950: var(--custom-slate-950);
+  
+  --color-blue-50: var(--custom-blue-50);
+  --color-blue-950: var(--custom-blue-950);
+
+  /* Semantic Theme Variables */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+  --color-accent-blue: var(--accent-blue);
+  --color-surface-primary: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-border-color: var(--border-color);
+}
+
+/* Custom layout utility for the Hero section */
+@utility hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.5fr) 80px minmax(300px, 0.8fr);
+  }
+}
+
+/* Semantic theme color utility overrides to guarantee perfect contrast */
+@utility text-primary {
+  color: var(--text-primary) !important;
+}
+@utility text-secondary {
+  color: var(--text-secondary) !important;
+}
+@utility text-muted {
+  color: var(--text-muted) !important;
+}
+@utility text-inverse {
+  color: var(--text-inverse) !important;
+}
+@utility bg-surface-primary {
+  background-color: var(--surface-primary) !important;
+}
+@utility bg-surface-secondary {
+  background-color: var(--surface-secondary) !important;
+}
+@utility border-border-color {
+  border-color: var(--border-color) !important;
+}
+
+/* CSS variables for light and dark themes */
+:root {
+  /* Surface text mappings - paper (light background) */
+  --text-on-paper: #171717;          /* Near-black manga ink */
+  --text-secondary-on-paper: #3F3F3F;/* Dark charcoal */
+  --text-muted-on-paper: #68645E;    /* Medium dark gray */
+
+  /* Surface text mappings - dark (dark background) */
+  --text-on-dark: #F5F1E8;           /* Warm off-white */
+  --text-secondary-on-dark: #C9C6BE; /* Readable light gray */
+  --text-muted-on-dark: #B8B5AE;     /* Medium-light gray */
+
+  /* Surface text mappings - accent (e.g. blue buttons/active links) */
+  --text-on-accent: #FFFFFF;         /* Crisp white */
+
+  /* Semantic Brand Theme Direction (Manga Paper Mode) */
+  --text-primary: var(--text-on-paper);
+  --text-secondary: var(--text-secondary-on-paper);
+  --text-muted: var(--text-muted-on-paper);
+  --text-inverse: var(--text-on-dark);
+  --accent-blue: #3b82f6;           /* Digital Blue */
+  --surface-primary: #F4F0E6;       /* Warm off-white manga paper */
+  --surface-secondary: #FAF8F2;     /* Lighter paper for card backgrounds */
+  --border-color: #151515;          /* Solid black ink borders */
+
+  --background-app: var(--surface-primary);
+  --text-main: var(--text-primary);
+  --text-name: var(--text-primary);
+  --text-title: var(--accent-blue);
+  --text-tagline: var(--text-secondary);
+  
+  --border-button-cv: #151515;
+  --text-button-cv: #151515;
+  --bg-button-cv-hover: #E6DFD0;
+  
+  --bg-social-icon: #FAF8F2;
+  --border-social-icon: #151515;
+  --text-social-icon: #1A1A1A;
+  
+  --border-frame-outer: #151515;
+  --border-frame-inner: rgba(59, 130, 246, 0.4);
+  
+  --bg-profile-card-from: #FAF8F2;
+  --bg-profile-card-to: #E6DFD0;
+  --border-profile-card: #151515;
+  
+  --border-footer: rgba(21, 21, 21, 0.4);
+  --text-footer: #65615B;
+  
+  --theme-transition-duration: 450ms;
+
+  /* Standard Tailwind Overrides for Manga Paper */
+  --custom-white: #FAF8F2;          /* Lighter paper for card backgrounds */
+  --custom-slate-50: #FAF9F5;       /* Very light paper/screentone */
+  --custom-slate-100: #EFEBE0;      /* Slightly darker cream paper for inner frames */
+  --custom-slate-200: #E5DFC9;      /* Warm paper border */
+  --custom-slate-300: #D5CDAF;
+  --custom-slate-400: #9C9372;
+  --custom-slate-500: #65615B;      /* Charcoal gray text */
+  --custom-slate-600: #55524D;
+  --custom-slate-700: #3E3C39;
+  --custom-slate-800: #2B2A28;
+  --custom-slate-900: #1A1A1A;      /* Near-black ink */
+  --custom-slate-950: #151515;      /* Rich black ink */
+
+  --custom-blue-50: #EBF3FF;
+  --custom-blue-950: #0F1D3A;
+}
+
+.dark {
+  /* Surface text mappings - paper (light background) */
+  --text-on-paper: #ECE8DF;          /* Warm off-white */
+  --text-secondary-on-paper: #A6A7AB;/* Readable light gray */
+  --text-muted-on-paper: #7E7F87;    /* Medium-light gray */
+
+  --text-on-dark: #ECE8DF;           /* Warm off-white */
+  --text-secondary-on-dark: #A6A7AB; /* Readable light gray */
+  --text-muted-on-dark: #7E7F87;     /* Medium-light gray */
+
+  --text-on-accent: #FFFFFF;
+
+  /* Semantic Brand Theme Direction (Night Ink Mode) */
+  --text-primary: var(--text-on-dark);
+  --text-secondary: var(--text-secondary-on-dark);
+  --text-muted: var(--text-muted-on-dark);
+  --text-inverse: var(--text-on-paper);
+  --accent-blue: #3b82f6;           /* Digital Blue */
+  --surface-primary: #0A0A0B;       /* Deep ink black */
+  --surface-secondary: #161618;     /* Slightly lighter charcoal for cards */
+  --border-color: #2D2D35;          /* Subtle dark border */
+
+  --background-app: var(--surface-primary);
+  --text-main: var(--text-primary);
+  --text-name: var(--text-primary);
+  --text-title: var(--accent-blue);
+  --text-tagline: var(--text-secondary);
+  
+  --border-button-cv: #2D2D35;
+  --text-button-cv: #F2EFE7;
+  --bg-button-cv-hover: rgba(45, 45, 53, 0.4);
+  
+  --bg-social-icon: #161618;
+  --border-social-icon: #2D2D35;
+  --text-social-icon: #A6A7AB;
+  
+  --border-frame-outer: #2D2D35;
+  --border-frame-inner: rgba(59, 130, 246, 0.5);
+  
+  --bg-profile-card-from: #161618;
+  --bg-profile-card-to: #0A0A0B;
+  --border-profile-card: #2D2D35;
+  
+  --border-footer: rgba(45, 45, 53, 0.4);
+  --text-footer: #9A9CA2;
+
+  /* Standard Tailwind Overrides for Night Ink */
+  --custom-white: #161618;          /* Slightly lighter charcoal for cards */
+  --custom-slate-50: #1F1F22;       /* Slightly lighter dark surface */
+  --custom-slate-100: #232328;
+  --custom-slate-200: #2D2D35;      /* Subtle dark border */
+  --custom-slate-300: #3D3D45;
+  --custom-slate-400: #5D5E66;
+  --custom-slate-500: #7E7F87;
+  --custom-slate-600: #9A9CA2;      /* Muted cool gray text */
+  --custom-slate-700: #A6A7AB;
+  --custom-slate-800: #CCCCCC;
+  --custom-slate-900: #ECE8DF;      /* Warm off-white */
+  --custom-slate-950: #F2EFE7;      /* Warm off-white text */
+
+  --custom-blue-50: #0C1A30;
+  --custom-blue-950: #EBF3FF;
+}
+
+/* Surface Class Overrides - applied to containers to declare context */
+.surface-paper {
+  --text-primary: var(--text-on-paper);
+  --text-secondary: var(--text-secondary-on-paper);
+  --text-muted: var(--text-muted-on-paper);
+}
+
+.surface-dark {
+  --text-primary: var(--text-on-dark);
+  --text-secondary: var(--text-secondary-on-dark);
+  --text-muted: var(--text-muted-on-dark);
+}
+
+.surface-accent {
+  --text-primary: var(--text-on-accent);
+  --text-secondary: var(--text-on-accent);
+  --text-muted: var(--text-on-accent);
+}
+
+/* Enable Tailwind-style dark mode overrides */
+.dark .dark\:surface-dark {
+  --text-primary: var(--text-on-dark);
+  --text-secondary: var(--text-secondary-on-dark);
+  --text-muted: var(--text-muted-on-dark);
+}
+
+.dark .dark\:surface-paper {
+  --text-primary: var(--text-on-paper);
+  --text-secondary: var(--text-secondary-on-paper);
+  --text-muted: var(--text-muted-on-paper);
+}
+
+/* Manga utility pattern classes */
+@utility manga-screentone {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1.2px, transparent 1.2px);
+  background-size: 8px 8px;
+}
+
+.dark .manga-screentone {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1.2px, transparent 1.2px);
+  background-size: 8px 8px;
+}
+
+@utility manga-halftone-dense {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.12) 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
+}
+
+.dark .manga-halftone-dense {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
+}
+
+@utility manga-speedlines {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+              linear-gradient(0deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .manga-speedlines {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+              linear-gradient(0deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Base style refinements for a premium feel */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--background-app);
+  color: var(--text-main);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Extremely subtle modern manga printed paper screentone overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background-image: radial-gradient(rgba(21, 21, 21, 0.05) 0.8px, transparent 0.8px);
+  background-size: 6px 6px;
+  opacity: 0.55;
+  transition: background-image var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark body::after {
+  background-image: radial-gradient(rgba(242, 239, 231, 0.035) 0.8px, transparent 0.8px);
+}
+
+/* Custom Scrollbar Styles matching Manga themes */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--background-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #CAC5B9; /* Slightly darker than paper background */
+  border-radius: 5px;
+  border: 2px solid var(--background-app);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #3b82f6; /* Digital Blue Accent */
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #2D2D35; /* Dark track thumb */
+  border: 2px solid var(--background-app);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #3b82f6; /* Digital Blue Accent */
+}
+
+/* Custom selection styling using Digital Blue Ink with high-contrast text */
+::selection {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+/* Smooth theme transitions */
+body,
+body *,
+body *::before,
+body *::after {
+  transition: background-color var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              color var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              text-shadow var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              background-image var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              fill var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1),
+              stroke var(--theme-transition-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Focus styles for keyboard accessibility */
+*:focus-visible {
+  outline: 2px solid #3b82f6; /* Blue-500 */
+  outline-offset: 2px;
+}

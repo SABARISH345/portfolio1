@@ -180,7 +180,7 @@ export default function RunningSkillsBackground() {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-0 w-full h-full overflow-hidden pointer-events-none select-none flex flex-col justify-between py-6 sm:py-10 transition-all duration-500 transform skew-y-[-4deg] scale-102 running-bg-mask">
+    <div className="absolute inset-0 z-0 w-[110vw] h-full overflow-hidden pointer-events-none select-none flex flex-col justify-between py-6 sm:py-10 transition-all duration-500 transform skew-y-[-4deg] -left-[5vw] running-bg-mask" style={{ height: '100%' }}>
       <style>{`
         @keyframes marquee-left {
           0% {
@@ -238,14 +238,14 @@ export default function RunningSkillsBackground() {
 
         /* Readability Protection Masking */
         .running-bg-mask {
-          mask-image: radial-gradient(circle at 35% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,1) 75%);
-          -webkit-mask-image: radial-gradient(circle at 35% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,1) 75%);
+          mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,1) 85%);
+          -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,1) 85%);
         }
 
         @media (max-width: 1024px) {
           .running-bg-mask {
-            mask-image: radial-gradient(circle at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,1) 85%);
-            -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,1) 85%);
+            mask-image: radial-gradient(circle at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,1) 90%);
+            -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,1) 90%);
           }
         }
 

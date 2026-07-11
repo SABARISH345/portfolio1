@@ -57,9 +57,6 @@ export default function SkillsManagementPlaceholder() {
           className="w-full max-w-md mx-auto"
         >
           <div className="rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary p-6 sm:p-8 shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] transition-all duration-300 relative overflow-hidden group text-center">
-            {/* Soft visual glow */}
-            <div className="absolute -inset-24 bg-gradient-to-tr from-blue-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10">
               {/* Icon */}
               <div className="flex items-center justify-center w-16 h-16 rounded-xl bg-[#3b82f6]/10 border-2 border-[#3b82f6]/20 text-[#3b82f6] mb-6 mx-auto">

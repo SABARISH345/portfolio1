@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   ExternalLink, 
@@ -9,14 +9,15 @@ import {
   Layout,
   Terminal,
   Layers,
-  Search
+  Search,
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
-
-import deptversePreview from "../assets/projects/deptverse-preview.svg";
-import fireSafetyPreview from "../assets/projects/fire-safety-preview.svg";
-import edutrackPreview from "../assets/projects/edutrack-preview.svg";
+import SectionDivider from "./SectionDivider";
+import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 interface ProjectItem {
+  _id: string;
   title: string;
   image: string;
   description: string;
@@ -24,62 +25,72 @@ interface ProjectItem {
   liveUrl?: string;
   githubUrl?: string;
   featured: boolean;
-  category: "Full Stack" | "Frontend" | "Other";
+  category: "Full Stack" | "Frontend" | "Backend" | "Mobile" | "AI / ML" | "Other";
+  order: number;
+  isVisible: boolean;
 }
-
-const PROJECTS_DATA: ProjectItem[] = [
-  {
-    title: "DeptVerse",
-    image: deptversePreview,
-    description: "A decentralized department workspaces metadata mapper and visualizer. Syncs live structural node hierarchies and maps collaborative institutional directory graphs in real time.",
-    technologies: ["React", "Node.js", "Express.js", "PostgreSQL"],
-    liveUrl: "https://deptverse-preview.example.com", // Editable placeholder
-    githubUrl: "https://github.com/sabarish-m-placeholder/deptverse",
-    featured: true,
-    category: "Full Stack"
-  },
-  {
-    title: "Fire Safety Portal",
-    image: fireSafetyPreview,
-    description: "An institutional real-time safety status logs monitor. Gathers environmental sensor inputs, registers building safety state records, and issues safety alerts with high fidelity.",
-    technologies: ["React", "Tailwind CSS", "Vite", "MongoDB"],
-    liveUrl: "https://safety-portal.example.com", // Editable placeholder
-    githubUrl: "https://github.com/sabarish-m-placeholder/fire-safety-portal",
-    featured: false,
-    category: "Full Stack"
-  },
-  {
-    title: "EduTrack",
-    image: edutrackPreview,
-    description: "A comprehensive academic learning progression and attendance tracker. Renders course grading indexes, metrics dashboards, and performance matrices cleanly.",
-    technologies: ["React", "Tailwind CSS", "Vite", "JavaScript"],
-    liveUrl: "https://edutrack-analytics.example.com", // Editable placeholder
-    githubUrl: "https://github.com/sabarish-m-placeholder/edutrack",
-    featured: false,
-    category: "Frontend"
-  }
-];
 
 const FILTERS = [
   { id: "all", label: "All Projects", icon: Layers },
   { id: "Full Stack", label: "Full Stack", icon: Terminal },
   { id: "Frontend", label: "Frontend", icon: Layout },
+  { id: "Backend", label: "Backend", icon: Code },
+  { id: "Mobile", label: "Mobile", icon: Code },
+  { id: "AI / ML", label: "AI / ML", icon: Code },
   { id: "Other", label: "Other", icon: Code }
 ] as const;
 
 export default function Projects() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+
+  // Fetch projects from public API
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await fetch('/api/projects');
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch projects');
+        }
+
+        const data = await response.json();
+        if (data.success && Array.isArray(data.projects)) {
+          setProjects(data.projects);
+        } else {
+          throw new Error('Invalid response format');
+        }
+      } catch (err) {
+        setError('Unable to load projects. Please try again.');
+        setProjects([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, []);
 
   const filteredProjects = useMemo(() => {
-    return PROJECTS_DATA.filter((project) => {
+    return projects.filter((project) => {
       const matchesCategory = selectedCategory === "all" || project.category === selectedCategory;
       const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         project.technologies.some(tech => tech.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesSearch;
+    }).sort((a, b) => {
+      if (a.order !== b.order) {
+        return a.order - b.order;
+      }
+      return a.title.localeCompare(b.title);
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, projects]);
 
   const handleBackToHome = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -114,11 +125,8 @@ export default function Projects() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center relative overflow-hidden">
+    <section id="projects" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 md:pb-12 flex flex-col items-center relative overflow-hidden min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
       
-      {/* Subtle background academic decorative radial glow */}
-      <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
       {/* HEADER SECTION */}
       <div className="w-full text-center space-y-4 mb-12 sm:mb-16 relative z-10">
         <motion.div 
@@ -204,7 +212,59 @@ export default function Projects() {
 
       {/* COMPACT SHOWCASE GRID */}
       <AnimatePresence mode="popLayout">
-        {filteredProjects.length > 0 ? (
+        {isLoading ? (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full text-center py-20 border-2 border-[#151515]/10 dark:border-slate-800/60 bg-surface-primary rounded-xl flex flex-col items-center justify-center space-y-4 relative z-10"
+          >
+            <RefreshCw className="w-8 h-8 text-[#3b82f6] animate-spin" />
+            <p className="font-sans font-semibold text-primary">Loading projects...</p>
+          </motion.div>
+        ) : error ? (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full text-center py-20 border-2 border-[#151515]/10 dark:border-slate-800/60 bg-surface-primary rounded-xl flex flex-col items-center justify-center space-y-4 relative z-10"
+          >
+            <AlertCircle className="w-8 h-8 text-red-500" />
+            <p className="font-sans font-semibold text-primary">Unable to load projects. Please try again.</p>
+            <button
+              onClick={() => {
+                setError(null);
+                setIsLoading(true);
+                fetch('/api/projects')
+                  .then(res => {
+                    if (!res.ok) throw new Error('Failed to fetch');
+                    return res.json();
+                  })
+                  .then(data => {
+                    if (data.success && Array.isArray(data.projects)) {
+                      setProjects(data.projects);
+                    } else {
+                      throw new Error('Invalid response');
+                    }
+                  })
+                  .catch(() => setError('Unable to load projects. Please try again.'))
+                  .finally(() => setIsLoading(false));
+              }}
+              className="px-4 py-2 bg-[#3b82f6] text-white font-sans font-bold text-sm rounded-xl border-2 border-[#151515] shadow-[2px_2px_0px_0px_#151515] hover:bg-blue-600 transition-colors cursor-pointer"
+            >
+              Retry
+            </button>
+          </motion.div>
+        ) : projects.length === 0 ? (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full text-center py-20 border-2 border-[#151515]/10 dark:border-slate-800/60 bg-surface-primary rounded-xl flex flex-col items-center justify-center space-y-4 relative z-10 shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35]"
+          >
+            <div className="w-12 h-12 bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] rounded-full flex items-center justify-center text-muted">
+              <Layers className="w-6 h-6" />
+            </div>
+            <p className="font-sans font-extrabold text-primary text-lg">No projects available yet.</p>
+          </motion.div>
+        ) : filteredProjects.length > 0 ? (
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -214,12 +274,14 @@ export default function Projects() {
             {filteredProjects.map((project) => {
               const hasLive = !!project.liveUrl;
               const hasGithub = !!project.githubUrl;
+              const hasImageError = imageErrors.has(project._id);
 
               return (
                 <motion.div
-                  key={project.title}
+                  key={project._id}
                   variants={cardVariants}
-                  layout
+                  initial="hidden"
+                  animate="show"
                   className="rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary p-4 flex flex-col justify-between shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-1 transition-all duration-300 relative group overflow-hidden"
                 >
                   
@@ -232,7 +294,11 @@ export default function Projects() {
                   <div>
                     {/* screenshot preview area with clean borders */}
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] mb-4 p-0.5">
-                      {hasLive ? (
+                      {hasImageError ? (
+                        <div className="w-full h-full flex items-center justify-center text-muted text-sm">
+                          Project preview unavailable
+                        </div>
+                      ) : hasLive ? (
                         <a 
                           href={project.liveUrl} 
                           target="_blank" 
@@ -244,7 +310,8 @@ export default function Projects() {
                             src={project.image} 
                             alt={`${project.title} screenshot`}
                             referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover rounded-md group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                            className="w-full h-full object-contain rounded-md transition-transform duration-500 ease-out"
+                            onError={() => setImageErrors(prev => new Set(prev).add(project._id))}
                           />
                         </a>
                       ) : (
@@ -252,7 +319,8 @@ export default function Projects() {
                           src={project.image} 
                           alt={`${project.title} screenshot`}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover rounded-md group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                          className="w-full h-full object-contain rounded-md transition-transform duration-500 ease-out"
+                          onError={() => setImageErrors(prev => new Set(prev).add(project._id))}
                         />
                       )}
 
@@ -340,7 +408,7 @@ export default function Projects() {
             <div className="w-12 h-12 bg-[#FAF8F2] dark:bg-[#232328] border-2 border-[#151515] dark:border-[#2D2D35] rounded-full flex items-center justify-center text-[#151515] dark:text-[#7E7F87]">
               <Search className="w-6 h-6" />
             </div>
-            <p className="font-sans font-extrabold text-[#151515] dark:text-[#F2EFE7] text-lg">No projects match your search</p>
+            <p className="font-sans font-extrabold text-[#151515] dark:text-[#F2EFE7] text-lg">No projects found</p>
             <p className="font-sans text-sm text-[#302F2D] dark:text-[#C5C6C9] max-w-md leading-relaxed px-4">
               Try searching with another keyword or selecting a different category filter above.
             </p>
@@ -356,6 +424,13 @@ export default function Projects() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      
+      <SectionDivider 
+        sectionNumber={getSectionDivider(undefined, "projects").sectionNumber}
+        sectionName={getSectionDivider(undefined, "projects").sectionName}
+        centerText={getSectionDivider(undefined, "projects").centerText}
+        rightText={getSectionDivider(undefined, "projects").rightText}
+      />
+    </section>
   );
 }

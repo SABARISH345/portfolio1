@@ -16,6 +16,8 @@ import {
   RefreshCw,
   AlertCircle
 } from "lucide-react";
+import SectionDivider from "./SectionDivider";
+import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 // Backend API education type
 interface EducationItem {
@@ -172,11 +174,8 @@ export default function Education() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center relative overflow-hidden">
+    <section id="education" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 md:pb-12 flex flex-col items-center relative overflow-hidden min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
       
-      {/* Decorative subtle background radial glow */}
-      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
       {/* HEADER SECTION */}
       <div className="w-full text-center space-y-4 mb-16 relative z-10">
         <motion.div 
@@ -365,6 +364,13 @@ export default function Education() {
           <p className="font-sans font-extrabold text-primary text-lg">No education entries available yet.</p>
         </motion.div>
       )}
-    </div>
+      
+      <SectionDivider 
+        sectionNumber={getSectionDivider(undefined, "education").sectionNumber}
+        sectionName={getSectionDivider(undefined, "education").sectionName}
+        centerText={getSectionDivider(undefined, "education").centerText}
+        rightText={getSectionDivider(undefined, "education").rightText}
+      />
+    </section>
   );
 }

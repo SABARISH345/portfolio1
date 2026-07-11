@@ -13,19 +13,20 @@ import {
   FileText 
 } from "lucide-react";
 import { PORTFOLIO_CONFIG } from "../data/portfolioData";
+import { ProfileData } from "../types";
+import SectionDivider from "./SectionDivider";
+import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
-// Centralized contact info easy to edit
-const CONTACT_INFO = {
-  email: "mmsabarishmohan2@gmail.com",
-  phone: "+91 9944036296", // Real phone number with country code
-  location: "Tamil Nadu, India"
-};
+interface ContactProps {
+  profileData: ProfileData | null;
+}
 
 interface FormState {
   name: string;
   email: string;
   subject: string;
   message: string;
+  honeypot?: string;
 }
 
 interface FormErrors {
@@ -35,7 +36,39 @@ interface FormErrors {
   message?: string;
 }
 
-export default function Contact() {
+export default function Contact({ profileData }: ContactProps) {
+  // Use profileData if available, otherwise fall back to static data
+  const data = profileData || {
+    contactSectionLabel: "GET IN TOUCH",
+    contactHeading: "Let's Connect",
+    contactSubtitle: "Have a question, opportunity, or project in mind? Feel free to reach out.",
+    contactInfoHeading: "Let's Talk",
+    contactInfoDescription: "Whether you have an interesting freelance project, a career opportunity, or simply want to chat about tech and developer tools, my inbox is always open.",
+    contactEmail: "mmsabarishmohan2@gmail.com",
+    contactPhone: "+91 9944036296",
+    contactLocation: "Tamil Nadu, India",
+    contactFormHeader: "SEND A MESSAGE",
+    socialLinks: {
+      linkedin: { url: PORTFOLIO_CONFIG.socialLinks.find(s => s.iconName === "Linkedin")?.url || "https://www.linkedin.com/in/sabarish-m-2310a527b/", enabled: true },
+      github: { url: PORTFOLIO_CONFIG.socialLinks.find(s => s.iconName === "Github")?.url || "https://github.com/SABARISH345", enabled: true },
+      email: { url: "mailto:mmsabarishmohan2@gmail.com", enabled: true },
+      phone: { url: "tel:+919944036296", enabled: true },
+    },
+  };
+
+  const {
+    contactSectionLabel,
+    contactHeading,
+    contactSubtitle,
+    contactInfoHeading,
+    contactInfoDescription,
+    contactEmail,
+    contactPhone,
+    contactLocation,
+    contactFormHeader,
+    socialLinks,
+  } = data;
+
   const [formData, setFormData] = useState<FormState>({
     name: "",
     email: "",
@@ -45,7 +78,8 @@ export default function Contact() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "validation-success">("idle");
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submitMessage, setSubmitMessage] = useState("");
 
   const validateField = (name: keyof FormState, value: string) => {
     let error = "";
@@ -77,7 +111,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate all fields
     const newErrors: FormErrors = {};
     (Object.keys(formData) as Array<keyof FormState>).forEach((key) => {
@@ -94,40 +128,46 @@ export default function Contact() {
 
     setErrors({});
     setIsSubmitting(true);
+    setSubmitStatus("idle");
+    setSubmitMessage("");
 
     try {
-      // Isolate Submit Handler for later backend integration
-      // ----------------------------------------------------
-      // The frontend will later send a POST request to:
-      // POST /api/contact
-      // Body payload: JSON.stringify(formData)
-      // 
-      // For now, we perform local validation and log the results.
-      // We do NOT show a fake "message sent successfully" banner 
-      // since no real backend exists yet, satisfying requirement 15.
-      
-      console.log("Contact form submitted successfully with data:", formData);
-      
-      // Simulate frontend submission processing delay
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      
-      setSubmitStatus("validation-success");
-      
+      const response = await fetch("http://localhost:5000/api/contact/send", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setSubmitStatus("success");
+        setSubmitMessage("Message sent successfully. I'll get back to you soon.");
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: ""
+        });
+      } else {
+        setSubmitStatus("error");
+        setSubmitMessage(data.message || "Unable to send your message right now. Please try again.");
+      }
     } catch (err) {
       console.error("Submission failed:", err);
+      setSubmitStatus("error");
+      setSubmitMessage("Unable to send your message right now. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Find social URLs from portfolio config
-  const linkedinUrl = PORTFOLIO_CONFIG.socialLinks.find(s => s.iconName === "Linkedin")?.url || "https://www.linkedin.com/in/sabarish-m-2310a527b/";
-  const githubUrl = PORTFOLIO_CONFIG.socialLinks.find(s => s.iconName === "Github")?.url || "https://github.com/SABARISH345";
-
   return (
     <section
       id="contact"
-      className="scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-24 md:py-28 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full flex items-center justify-center"
+      className="pt-24 pb-8 md:pb-12 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full"
       style={{ isolation: "isolate" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
@@ -141,7 +181,7 @@ export default function Contact() {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="font-mono text-xs sm:text-sm font-bold tracking-widest text-[#3b82f6] uppercase block"
           >
-            GET IN TOUCH
+            {contactSectionLabel}
           </motion.span>
 
           <motion.h2
@@ -151,7 +191,7 @@ export default function Contact() {
             transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
             className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-primary tracking-tight"
           >
-            Let's <span className="text-[#3b82f6]">Connect</span>
+            {contactHeading}
           </motion.h2>
 
           <motion.p
@@ -161,7 +201,7 @@ export default function Contact() {
             transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 }}
             className="font-sans text-base sm:text-lg text-secondary max-w-2xl mx-auto leading-relaxed"
           >
-            Have a question, opportunity, or project in mind? Feel free to reach out.
+            {contactSubtitle}
           </motion.p>
         </div>
 
@@ -178,10 +218,10 @@ export default function Contact() {
               className="space-y-4"
             >
               <h3 className="font-display text-2xl font-black text-primary tracking-tight">
-                Let's Talk
+                {contactInfoHeading}
               </h3>
               <p className="font-sans text-sm sm:text-base text-secondary leading-relaxed">
-                Whether you have an interesting freelance project, a career opportunity, or simply want to chat about tech and developer tools, my inbox is always open.
+                {contactInfoDescription}
               </p>
             </motion.div>
 
@@ -194,32 +234,36 @@ export default function Contact() {
               className="space-y-4"
             >
               {/* EMAIL */}
-              <a 
-                href={`mailto:${CONTACT_INFO.email}`}
-                className="flex items-center gap-4 p-4 rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] group hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] transition-all duration-300"
-              >
-                <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] text-secondary group-hover:text-[#FAF8F2] group-hover:bg-[#3b82f6] group-hover:border-[#3b82f6] transition-all duration-300">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] text-muted uppercase tracking-wider block font-bold">Email Me</span>
-                  <span className="font-sans text-sm sm:text-base font-extrabold text-primary break-all">{CONTACT_INFO.email}</span>
-                </div>
-              </a>
+              {socialLinks.email.enabled && (
+                <a 
+                  href={socialLinks.email.url}
+                  className="flex items-center gap-4 p-4 rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] group hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] transition-all duration-300"
+                >
+                  <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] text-secondary group-hover:text-[#FAF8F2] group-hover:bg-[#3b82f6] group-hover:border-[#3b82f6] transition-all duration-300">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-mono text-[10px] text-muted uppercase tracking-wider block font-bold">Email Me</span>
+                    <span className="font-sans text-sm sm:text-base font-extrabold text-primary break-all">{contactEmail}</span>
+                  </div>
+                </a>
+              )}
 
               {/* PHONE */}
-              <a 
-                href={`tel:${CONTACT_INFO.phone.replace(/\s+/g, '')}`}
-                className="flex items-center gap-4 p-4 rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] group hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] transition-all duration-300"
-              >
-                <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] text-secondary group-hover:text-[#FAF8F2] group-hover:bg-[#3b82f6] group-hover:border-[#3b82f6] transition-all duration-300">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] text-muted uppercase tracking-wider block font-bold">Call Me</span>
-                  <span className="font-sans text-sm sm:text-base font-extrabold text-primary">{CONTACT_INFO.phone}</span>
-                </div>
-              </a>
+              {socialLinks.phone.enabled && (
+                <a 
+                  href={socialLinks.phone.url}
+                  className="flex items-center gap-4 p-4 rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] group hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] transition-all duration-300"
+                >
+                  <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] text-secondary group-hover:text-[#FAF8F2] group-hover:bg-[#3b82f6] group-hover:border-[#3b82f6] transition-all duration-300">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-mono text-[10px] text-muted uppercase tracking-wider block font-bold">Call Me</span>
+                    <span className="font-sans text-sm sm:text-base font-extrabold text-primary">{contactPhone}</span>
+                  </div>
+                </a>
+              )}
 
               {/* LOCATION */}
               <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] group hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] transition-all duration-300">
@@ -228,7 +272,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <span className="font-mono text-[10px] text-muted uppercase tracking-wider block font-bold">Location</span>
-                  <span className="font-sans text-sm sm:text-base font-extrabold text-primary">{CONTACT_INFO.location}</span>
+                  <span className="font-sans text-sm sm:text-base font-extrabold text-primary">{contactLocation}</span>
                 </div>
               </div>
             </motion.div>
@@ -243,24 +287,28 @@ export default function Contact() {
             >
               <span className="font-mono text-xs text-[#55524E] dark:text-[#7E7F87] uppercase tracking-wider font-bold">Follow Me:</span>
               <div className="flex items-center gap-3">
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center w-9 h-9 rounded-full border-2 border-[#151515] dark:border-[#2D2D35] bg-[#FAF8F2] dark:bg-[#232328] shadow-[2px_2px_0px_0px_#151515] dark:shadow-[2px_2px_0px_0px_#2D2D35] text-[#151515] dark:text-[#CCCCCC] hover:text-[#FAF8F2] dark:hover:text-[#F2EFE7] hover:bg-[#3b82f6] dark:hover:bg-[#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-0.5 transition-all duration-300"
-                  aria-label="Sabarish M LinkedIn profile"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center w-9 h-9 rounded-full border-2 border-[#151515] dark:border-[#2D2D35] bg-[#FAF8F2] dark:bg-[#232328] shadow-[2px_2px_0px_0px_#151515] dark:shadow-[2px_2px_0px_0px_#2D2D35] text-[#151515] dark:text-[#CCCCCC] hover:text-[#FAF8F2] dark:hover:text-[#F2EFE7] hover:bg-[#3b82f6] dark:hover:bg-[#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-0.5 transition-all duration-300"
-                  aria-label="Sabarish M GitHub profile"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
+                {socialLinks.linkedin.enabled && (
+                  <a
+                    href={socialLinks.linkedin.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center w-9 h-9 rounded-full border-2 border-[#151515] dark:border-[#2D2D35] bg-[#FAF8F2] dark:bg-[#232328] shadow-[2px_2px_0px_0px_#151515] dark:shadow-[2px_2px_0px_0px_#2D2D35] text-[#151515] dark:text-[#CCCCCC] hover:text-[#FAF8F2] dark:hover:text-[#F2EFE7] hover:bg-[#3b82f6] dark:hover:bg-[#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-0.5 transition-all duration-300"
+                    aria-label="Sabarish M LinkedIn profile"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                )}
+                {socialLinks.github.enabled && (
+                  <a
+                    href={socialLinks.github.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center w-9 h-9 rounded-full border-2 border-[#151515] dark:border-[#2D2D35] bg-[#FAF8F2] dark:bg-[#232328] shadow-[2px_2px_0px_0px_#151515] dark:shadow-[2px_2px_0px_0px_#2D2D35] text-[#151515] dark:text-[#CCCCCC] hover:text-[#FAF8F2] dark:hover:text-[#F2EFE7] hover:bg-[#3b82f6] dark:hover:bg-[#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-0.5 transition-all duration-300"
+                    aria-label="Sabarish M GitHub profile"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </motion.div>
           </div>
@@ -276,12 +324,9 @@ export default function Contact() {
               className="w-full rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary p-6 sm:p-8 space-y-5 shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] transition-all duration-300 relative overflow-hidden group"
               noValidate
             >
-              {/* Soft visual glow internally in form card */}
-              <div className="absolute -inset-24 bg-gradient-to-tr from-blue-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
               <div className="font-mono text-[11px] text-[#55524E] dark:text-[#7E7F87] font-bold flex items-center gap-2 border-b-2 border-[#151515]/10 dark:border-slate-800/60 pb-3 relative z-10">
                 <MessageSquare className="w-4 h-4 text-[#3b82f6]" />
-                <span>SEND A MESSAGE</span>
+                <span>{contactFormHeader}</span>
               </div>
 
               {/* NAME FIELD */}
@@ -382,8 +427,8 @@ export default function Contact() {
 
               {/* MESSAGE FIELD */}
               <div className="flex flex-col space-y-1.5 relative z-10">
-                <label 
-                  htmlFor="contact-message" 
+                <label
+                  htmlFor="contact-message"
                   className="font-sans font-extrabold text-xs text-primary uppercase tracking-wider"
                 >
                   Message
@@ -397,8 +442,8 @@ export default function Contact() {
                   value={formData.message}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-surface-primary border-2 ${
-                    errors.message 
-                      ? "border-red-500/80 focus:ring-red-500/20" 
+                    errors.message
+                      ? "border-red-500/80 focus:ring-red-500/20"
                       : "border-[#151515] dark:border-[#2D2D35] focus:border-[#3b82f6] focus:ring-[#3b82f6]/20"
                   } rounded-xl focus:outline-none focus:ring-4 text-sm font-sans placeholder-[#65615B] dark:placeholder-[#7E7F87] text-primary transition-all resize-y`}
                 />
@@ -406,6 +451,17 @@ export default function Contact() {
                   <p className="text-red-700 dark:text-red-300 text-xs font-sans mt-1 font-medium">{errors.message}</p>
                 )}
               </div>
+
+              {/* HONEYPOT FIELD FOR SPAM PROTECTION */}
+              <input
+                type="text"
+                name="honeypot"
+                value={formData.honeypot || ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, honeypot: e.target.value }))}
+                className="opacity-0 absolute -z-10 w-0 h-0"
+                tabIndex={-1}
+                autoComplete="off"
+              />
 
               {/* SEND BUTTON */}
               <div className="pt-2 relative z-10">
@@ -419,6 +475,15 @@ export default function Contact() {
                       <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                       <span>Sending...</span>
                     </>
+                  ) : submitStatus === "success" ? (
+                    <>
+                      <span>Message Sent</span>
+                    </>
+                  ) : submitStatus === "error" ? (
+                    <>
+                      <span>Send Again</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </>
                   ) : (
                     <>
                       <span>Send Message</span>
@@ -428,17 +493,24 @@ export default function Contact() {
                 </button>
               </div>
 
-              {/* SUBMISSION NOTIFICATION (Satisfies condition 15: Isolate API, do NOT pretend it's fully sent, explain dev integration) */}
-              {submitStatus === "validation-success" && (
-                <motion.div 
+              {/* SUBMISSION NOTIFICATION */}
+              {submitStatus === "success" && (
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-4 bg-blue-500/10 border-2 border-[#3b82f6]/40 rounded-xl font-sans text-xs text-blue-600 dark:text-blue-400"
+                  className="p-4 bg-green-500/10 border-2 border-green-500/40 rounded-xl font-sans text-xs text-green-600 dark:text-green-400"
                 >
-                  <p className="font-semibold mb-1">Frontend validation successful!</p>
-                  <p className="text-[11px] opacity-90">
-                    The contact form data has been validated and logged. A real backend endpoint is ready to be connected at <code className="font-mono bg-[#FAF8F2] dark:bg-[#161618] border border-[#151515]/30 dark:border-[#2D2D35] px-1 py-0.5 rounded">POST /api/contact</code>.
-                  </p>
+                  <p className="font-semibold">{submitMessage}</p>
+                </motion.div>
+              )}
+
+              {submitStatus === "error" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-4 bg-red-500/10 border-2 border-red-500/40 rounded-xl font-sans text-xs text-red-600 dark:text-red-400"
+                >
+                  <p className="font-semibold">{submitMessage}</p>
                 </motion.div>
               )}
 
@@ -448,6 +520,13 @@ export default function Contact() {
         </div>
 
       </div>
+      
+      <SectionDivider 
+        sectionNumber={getSectionDivider(profileData?.sectionDividers, "contact").sectionNumber}
+        sectionName={getSectionDivider(profileData?.sectionDividers, "contact").sectionName}
+        centerText={getSectionDivider(profileData?.sectionDividers, "contact").centerText}
+        rightText={getSectionDivider(profileData?.sectionDividers, "contact").rightText}
+      />
     </section>
   );
 }

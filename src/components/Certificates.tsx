@@ -10,63 +10,38 @@ import {
   ArrowLeft, 
   X,
   CheckCircle,
-  FileText
+  FileText,
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
+import SectionDivider from "./SectionDivider";
+import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 interface CertificateItem {
+  _id: string;
   title: string;
   issuer: string;
   issueDate: string;
   skills: string[];
   credentialUrl?: string;
   featured: boolean;
-  category: "Development" | "Networking" | "Cybersecurity" | "Other";
+  category: "Development" | "Networking" | "Cybersecurity" | "Cloud" | "Database" | "AI / ML" | "Other";
+  order: number;
+  isVisible: boolean;
+  certificateUrl?: string;
+  certificatePublicId?: string;
+  certificateResourceType?: "image" | "raw";
+  certificateFormat?: string;
 }
-
-// All real-world and placeholder certificate data
-const CERTIFICATES_DATA: CertificateItem[] = [
-  {
-    title: "Introduction to Cybersecurity",
-    issuer: "Cisco Networking Academy",
-    issueDate: "January 2026",
-    skills: ["Cybersecurity", "Network Security", "Threat Intelligence", "Vulnerability Assessment"],
-    credentialUrl: "https://www.credly.com/org/cisco",
-    featured: true,
-    category: "Cybersecurity"
-  },
-  {
-    title: "Computer Networks & Protocols",
-    issuer: "NPTEL",
-    issueDate: "October 2025",
-    skills: ["TCP/IP", "Routing & Switching", "OSI Model", "Subnetting"],
-    credentialUrl: "https://nptel.ac.in",
-    featured: true,
-    category: "Networking"
-  },
-  {
-    title: "React - The Complete Guide (Hooks, React Router, Redux)",
-    issuer: "Udemy",
-    issueDate: "December 2025",
-    skills: ["React.js", "State Management", "Framer Motion", "Tailwind CSS"],
-    credentialUrl: "https://www.udemy.com",
-    featured: false,
-    category: "Development"
-  },
-  {
-    title: "Google Cloud Digital Leader",
-    issuer: "Coursera",
-    issueDate: "November 2025",
-    skills: ["Cloud Computing", "Google Cloud Platform", "IAM Security", "Serverless Services"],
-    featured: false,
-    category: "Other"
-  }
-];
 
 const FILTERS = [
   { id: "all", label: "All Certificates" },
   { id: "Development", label: "Development" },
   { id: "Networking", label: "Networking" },
   { id: "Cybersecurity", label: "Cybersecurity" },
+  { id: "Cloud", label: "Cloud" },
+  { id: "Database", label: "Database" },
+  { id: "AI / ML", label: "AI / ML" },
   { id: "Other", label: "Other" }
 ] as const;
 
@@ -237,6 +212,55 @@ export default function Certificates() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeModalCert, setActiveModalCert] = useState<CertificateItem | null>(null);
+  const [certificates, setCertificates] = useState<CertificateItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch certificates from API
+  useEffect(() => {
+    const fetchCertificates = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await fetch('/api/certificates');
+        const data = await response.json();
+        
+        if (data.success && Array.isArray(data.certificates)) {
+          setCertificates(data.certificates);
+        } else {
+          setError('Invalid response format from server.');
+          setCertificates([]);
+        }
+      } catch (err) {
+        setError('Unable to load certificates. Please try again.');
+        setCertificates([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCertificates();
+  }, []);
+
+  // Sort certificates by order ascending, then title alphabetically
+  const sortedCertificates = useMemo(() => {
+    return [...certificates].sort((a, b) => {
+      if (a.order !== b.order) {
+        return a.order - b.order;
+      }
+      return a.title.localeCompare(b.title);
+    });
+  }, [certificates]);
+
+  const filteredCertificates = useMemo(() => {
+    return sortedCertificates.filter((cert) => {
+      const matchesCategory = selectedCategory === "all" || cert.category === selectedCategory;
+      const matchesSearch = cert.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        cert.issuer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        cert.skills.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesCategory && matchesSearch;
+    });
+  }, [sortedCertificates, selectedCategory, searchQuery]);
 
   // Sync keyboard escape key to close modal
   useEffect(() => {
@@ -248,16 +272,6 @@ export default function Certificates() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  const filteredCertificates = useMemo(() => {
-    return CERTIFICATES_DATA.filter((cert) => {
-      const matchesCategory = selectedCategory === "all" || cert.category === selectedCategory;
-      const matchesSearch = cert.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        cert.issuer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        cert.skills.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
-      return matchesCategory && matchesSearch;
-    });
-  }, [selectedCategory, searchQuery]);
 
   const handleBackToHome = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -292,40 +306,22 @@ export default function Certificates() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center relative overflow-hidden">
+    <section id="certificates" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 md:pb-12 flex flex-col items-center relative overflow-visible min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
       
-      {/* Decorative background ambient blue glow */}
-      <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
       {/* HEADER SECTION */}
       <div className="w-full text-center space-y-4 mb-12 sm:mb-16 relative z-10">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 dark:bg-blue-500/15 rounded-full border border-blue-500/20 text-[#3b82f6] text-xs font-semibold tracking-wider uppercase"
-        >
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 dark:bg-blue-500/15 rounded-full border border-blue-500/20 text-[#3b82f6] text-xs font-semibold tracking-wider uppercase">
           <Award className="w-3.5 h-3.5" />
           <span>My Credentials</span>
-        </motion.div>
+        </div>
 
-        <motion.h1 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-none"
-        >
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-none">
           Certificates & <span className="text-[#3b82f6]">Achievements</span>
-        </motion.h1>
+        </h1>
 
-        <motion.p 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="font-sans text-base sm:text-lg text-secondary max-w-2xl mx-auto leading-relaxed"
-        >
+        <p className="font-sans text-base sm:text-lg text-secondary max-w-2xl mx-auto leading-relaxed">
           Certifications and learning milestones that reflect my continuous growth in technology.
-        </motion.p>
+        </p>
       </div>
 
       {/* CONTROLS: BACK BUTTON, SEARCH & FILTERS */}
@@ -333,14 +329,13 @@ export default function Certificates() {
         <div className="flex flex-col sm:flex-row gap-4 w-full items-center justify-between">
           
           {/* Back button */}
-          <motion.button
-            whileHover={{ x: -4 }}
+          <button
             onClick={handleBackToHome}
             className="flex items-center gap-2 text-sm font-bold text-[#3b82f6] hover:text-blue-600 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Portfolio</span>
-          </motion.button>
+          </button>
 
           {/* Search Bar */}
           <div className="relative w-full sm:max-w-md">
@@ -379,22 +374,45 @@ export default function Certificates() {
       </div>
 
       {/* COMPACT CERTIFICATE SHOWCASE GRID */}
-      <AnimatePresence mode="popLayout">
-        {filteredCertificates.length > 0 ? (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full relative z-10"
-          >
-            {filteredCertificates.map((cert) => {
+      {isLoading ? (
+        <div className="w-full flex items-center justify-center py-16 sm:py-24 relative z-10">
+          <RefreshCw className="w-8 h-8 text-[#3b82f6] animate-spin" />
+        </div>
+      ) : error ? (
+        <div className="w-full p-6 rounded-xl border-2 border-red-700 dark:border-red-800 bg-red-50 dark:bg-red-950/30 mb-6 relative z-10">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-400 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="font-sans text-sm font-semibold text-red-700 dark:text-red-400">
+                {error}
+              </p>
+            </div>
+            <button
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-sans font-bold text-sm rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] shadow-[2px_2px_0px_0px_#151515] dark:shadow-[2px_2px_0px_0px_#2D2D35] transition-all duration-300 cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      ) : certificates.length === 0 ? (
+        <div className="w-full text-center py-16 sm:py-24 relative z-10">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FAF8F2] dark:bg-[#232328] border-2 border-[#151515] dark:border-[#2D2D35] text-[#151515] dark:text-[#7E7F87] mb-4">
+            <Award className="w-6 h-6" />
+          </div>
+          <h3 className="font-display text-lg font-extrabold text-primary mb-1">
+            No certificates available yet.
+          </h3>
+        </div>
+      ) : filteredCertificates.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full relative z-10">
+          {filteredCertificates.map((cert) => {
               const hasVerify = !!cert.credentialUrl;
 
               return (
-                <motion.div
-                  key={cert.title}
-                  variants={cardVariants}
-                  layout
+                <div
+                  key={cert._id}
                   className="rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary p-4 flex flex-col justify-between shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] hover:shadow-[6px_6px_0px_0px_#3b82f6] dark:hover:shadow-[6px_6px_0px_0px_#3b82f6] hover:border-[#3b82f6] dark:hover:border-[#3b82f6] hover:-translate-y-1 transition-all duration-300 relative group overflow-hidden"
                 >
                   
@@ -409,12 +427,25 @@ export default function Certificates() {
                       className="relative aspect-[4/3] sm:aspect-video rounded-lg overflow-hidden bg-surface-primary border-2 border-[#151515] dark:border-[#2D2D35] mb-4 p-2 transition-all duration-300 group-hover:border-blue-500/20 cursor-pointer flex items-center justify-center shadow-inner"
                     >
                       <div className="w-full h-full transform group-hover:scale-[1.02] transition-transform duration-300 select-none">
-                        <CertificateSVG 
-                          title={cert.title} 
-                          issuer={cert.issuer} 
-                          date={cert.issueDate} 
-                          category={cert.category} 
-                        />
+                        {cert.certificateUrl && cert.certificateResourceType === "image" ? (
+                          <img
+                            src={cert.certificateUrl}
+                            alt={cert.title}
+                            className="w-full h-full object-contain"
+                          />
+                        ) : cert.certificateUrl && (cert.certificateResourceType === "raw" || cert.certificateFormat === "pdf") ? (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-surface-primary">
+                            <FileText className="w-16 h-16 text-muted mb-2" />
+                            <span className="text-xs font-bold text-muted">PDF Certificate</span>
+                          </div>
+                        ) : (
+                          <CertificateSVG 
+                            title={cert.title} 
+                            issuer={cert.issuer} 
+                            date={cert.issueDate} 
+                            category={cert.category} 
+                          />
+                        )}
                       </div>
                       
                       {/* Hover Overlay with magnification indicator */}
@@ -491,29 +522,23 @@ export default function Certificates() {
                     )}
                   </div>
 
-                </motion.div>
+                </div>
               );
             })}
-          </motion.div>
-        ) : (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="w-full text-center py-16 sm:py-24 relative z-10"
-          >
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FAF8F2] dark:bg-[#232328] border-2 border-[#151515] dark:border-[#2D2D35] text-[#151515] dark:text-[#7E7F87] mb-4">
-              <Award className="w-6 h-6" />
-            </div>
-            <h3 className="font-display text-lg font-extrabold text-[#151515] dark:text-[#F2EFE7] mb-1">
-              No Certificates Found
-            </h3>
-            <p className="font-sans text-sm text-[#302F2D] dark:text-[#C5C6C9] max-w-sm mx-auto">
-              We couldn't find any certificates matching "{searchQuery}" in this category.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      ) : (
+        <div className="w-full text-center py-16 sm:py-24 relative z-10">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FAF8F2] dark:bg-[#232328] border-2 border-[#151515] dark:border-[#2D2D35] text-[#151515] dark:text-[#7E7F87] mb-4">
+            <Award className="w-6 h-6" />
+          </div>
+          <h3 className="font-display text-lg font-extrabold text-primary mb-1">
+            No Certificates Found
+          </h3>
+          <p className="font-sans text-sm text-secondary max-w-sm mx-auto">
+            We couldn't find any certificates matching "{searchQuery}" in this category.
+          </p>
+        </div>
+      )}
 
       {/* LIGHTBOX MODAL VIEWER */}
       <AnimatePresence>
@@ -558,12 +583,34 @@ export default function Certificates() {
               {/* Certificate Image Frame */}
               <div className="w-full aspect-[4/3] sm:aspect-video rounded-xl overflow-hidden bg-[#FAF8F2] dark:bg-[#232328] border-2 border-[#151515] dark:border-[#2D2D35] p-4 sm:p-6 flex items-center justify-center relative mb-6 shadow-inner select-none">
                 <div className="w-full h-full max-h-[420px]">
-                  <CertificateSVG 
-                    title={activeModalCert.title} 
-                    issuer={activeModalCert.issuer} 
-                    date={activeModalCert.issueDate} 
-                    category={activeModalCert.category} 
-                  />
+                  {activeModalCert.certificateUrl && activeModalCert.certificateResourceType === "image" ? (
+                    <img
+                      src={activeModalCert.certificateUrl}
+                      alt={activeModalCert.title}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : activeModalCert.certificateUrl && (activeModalCert.certificateResourceType === "raw" || activeModalCert.certificateFormat === "pdf") ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-surface-primary">
+                      <FileText className="w-24 h-24 text-muted mb-4" />
+                      <span className="text-sm font-bold text-muted mb-2">PDF Certificate</span>
+                      <a
+                        href={activeModalCert.certificateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#3b82f6] text-white font-bold text-sm rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] hover:bg-blue-600 transition-colors cursor-pointer"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span>Open PDF</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <CertificateSVG 
+                      title={activeModalCert.title} 
+                      issuer={activeModalCert.issuer} 
+                      date={activeModalCert.issueDate} 
+                      category={activeModalCert.category} 
+                    />
+                  )}
                 </div>
               </div>
 
@@ -593,7 +640,13 @@ export default function Certificates() {
           </motion.div>
         )}
       </AnimatePresence>
-
-    </div>
+      
+      <SectionDivider 
+        sectionNumber={getSectionDivider(undefined, "certificates").sectionNumber}
+        sectionName={getSectionDivider(undefined, "certificates").sectionName}
+        centerText={getSectionDivider(undefined, "certificates").centerText}
+        rightText={getSectionDivider(undefined, "certificates").rightText}
+      />
+    </section>
   );
 }

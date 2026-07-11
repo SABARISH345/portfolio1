@@ -6,23 +6,26 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Shield, ArrowLeft } from "lucide-react";
-import Hero from "./components/Hero";
 import Navbar from "./components/Navbar";
-import About from "./components/About";
+import HomePage from "./components/HomePage";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
+import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import Certificates from "./components/Certificates";
-import Contact from "./components/Contact";
+import Achievements from "./components/Achievements";
 import AdminLogin from "./components/AdminLogin";
 import AdminDashboard from "./components/AdminDashboard";
 import SkillsManagementPlaceholder from "./components/SkillsManagementPlaceholder";
+import { ProfileData } from "./types";
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
   const [currentHash, setCurrentHash] = useState(() => window.location.hash);
   const [isVerifyingAdmin, setIsVerifyingAdmin] = useState(false);
   const [adminVerificationError, setAdminVerificationError] = useState<string | null>(null);
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [profileFetchCompleted, setProfileFetchCompleted] = useState(false);
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -44,13 +47,11 @@ export default function App() {
     if (currentPath === "/") {
       if (currentHash) {
         const id = currentHash.replace("#", "");
-        let attempts = 0;
-        const maxAttempts = 30; // Max 1.5s (30 * 50ms)
         
-        const tryScroll = () => {
+        const scrollToSection = () => {
           const element = document.getElementById(id);
           if (element) {
-            const offset = 80; // height of floating navbar
+            const offset = 100; // height of sticky navbar + top-4 spacing + small gap
             const bodyRect = document.body.getBoundingClientRect().top;
             const elementRect = element.getBoundingClientRect().top;
             const elementPosition = elementRect - bodyRect;
@@ -60,19 +61,20 @@ export default function App() {
               top: offsetPosition,
               behavior: "smooth"
             });
-          } else if (attempts < maxAttempts) {
-            attempts++;
-            setTimeout(tryScroll, 50);
           }
         };
 
-        // Start scrolling attempts immediately
-        tryScroll();
+        scrollToSection();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(scrollToSection);
+        });
         return;
       }
     }
-    // Only scroll to top if we are not trying to navigate to a specific section hash
-    window.scrollTo(0, 0);
+    // Only scroll to top for separate routes, not for Home with hash
+    if (currentPath !== "/") {
+      window.scrollTo(0, 0);
+    }
   }, [currentPath, currentHash]);
 
   // Handle admin route protection with backend verification
@@ -118,6 +120,27 @@ export default function App() {
     }
   }, [currentPath]);
 
+  // Fetch Profile data for Home page (public, no auth required)
+  useEffect(() => {
+    if (currentPath === "/") {
+      setProfileFetchCompleted(false);
+      fetch('/api/profile')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.profile) {
+            setProfileData(data.profile);
+          }
+        })
+        .catch(() => {
+          // Silently fail - keep using static fallback data
+          // No error shown to public visitors
+        })
+        .finally(() => {
+          setProfileFetchCompleted(true);
+        });
+    }
+  }, [currentPath]);
+
   const handleBackToHome = (e: React.MouseEvent) => {
     e.preventDefault();
     window.history.pushState(null, "", "/");
@@ -127,18 +150,20 @@ export default function App() {
     }, 50);
   };
 
+  const isAdminRoute = currentPath === "/admin/login" || currentPath === "/admin" || currentPath === "/admin/dashboard" || currentPath === "/admin/skills";
+
   return (
-    <div className="min-h-screen w-full bg-[var(--background-app)] text-[var(--text-main)] flex flex-col font-sans overflow-hidden relative">
-      <Navbar />
+    <div className="min-h-screen w-full bg-[var(--background-app)] text-[var(--text-main)] flex flex-col font-sans relative">
+      {!isAdminRoute && <Navbar />}
       
-      <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-8 lg:p-12 pt-16 sm:pt-20 lg:pt-24">
+      <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-8 lg:p-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPath}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: [0.215, 0.61, 0.355, 1] }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
             className="w-full flex flex-col items-center"
           >
             {currentPath === "/admin/login" ? (
@@ -170,27 +195,20 @@ export default function App() {
               <Skills />
             ) : currentPath === "/education" ? (
               <Education />
+            ) : currentPath === "/experience" ? (
+              <Experience />
             ) : currentPath === "/projects" ? (
               <Projects />
             ) : currentPath === "/certificates" ? (
               <Certificates />
+            ) : currentPath === "/achievements" ? (
+              <Achievements />
             ) : (
-              <>
-                <Hero />
-                <About />
-                <Contact />
-              </>
+              <HomePage profileData={profileData} profileFetchCompleted={profileFetchCompleted} />
             )}
           </motion.div>
         </AnimatePresence>
       </main>
-
-      {/* Footer Label (Micro-detail) */}
-      <footer className="p-8 flex flex-col sm:flex-row gap-4 justify-between items-center text-[var(--text-footer)] font-mono text-xs uppercase tracking-widest border-t border-[var(--border-footer)]">
-        <span>01 // Hero Section</span>
-        <span>Available for freelance opportunities</span>
-        <span>Portfolio 2026</span>
-      </footer>
     </div>
   );
 }

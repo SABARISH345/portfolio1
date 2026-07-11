@@ -104,9 +104,6 @@ export default function AdminLogin() {
             className="w-full rounded-xl border-2 border-[#151515] dark:border-[#2D2D35] bg-surface-primary p-6 sm:p-8 space-y-5 shadow-[4px_4px_0px_0px_#151515] dark:shadow-[4px_4px_0px_0px_#2D2D35] transition-all duration-300 relative overflow-hidden group"
             noValidate
           >
-            {/* Soft visual glow internally in form card */}
-            <div className="absolute -inset-24 bg-gradient-to-tr from-blue-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
             {/* Back button - top row */}
             <motion.button
               type="button"

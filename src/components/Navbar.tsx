@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, Moon, Menu, X, Lock } from "lucide-react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { motion } from "motion/react";
+import { BookOpen, Moon } from "lucide-react";
 
 interface NavItem {
   id: string;
@@ -13,16 +13,19 @@ const NAV_ITEMS: NavItem[] = [
   { id: "about", label: "About", ch: "01" },
   { id: "skills", label: "Skills", ch: "02" },
   { id: "education", label: "Education", ch: "03" },
-  { id: "projects", label: "Projects", ch: "04" },
-  { id: "certificates", label: "Certificates", ch: "05" },
-  { id: "contact", label: "Contact", ch: "06" }
+  { id: "experience", label: "Experience", ch: "04" },
+  { id: "projects", label: "Projects", ch: "05" },
+  { id: "certificates", label: "Certificates", ch: "06" },
+  { id: "achievements", label: "Achievements", ch: "07" },
+  { id: "contact", label: "Contact", ch: "08" }
 ];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
+  const navigationTargetRef = useRef<string | null>(null);
+  const navListRef = useRef<HTMLUListElement>(null);
 
   // Sync with pushstate and popstate events
   useEffect(() => {
@@ -104,12 +107,21 @@ export default function Navbar() {
   // Scrollspy to set active link
   useEffect(() => {
     const handleScrollSpy = () => {
+      // Respect programmatic navigation lock
+      if (navigationTargetRef.current) {
+        return;
+      }
+
       if (window.location.pathname === "/skills") {
         setActiveSection("skills");
         return;
       }
       if (window.location.pathname === "/education") {
         setActiveSection("education");
+        return;
+      }
+      if (window.location.pathname === "/experience") {
+        setActiveSection("experience");
         return;
       }
       if (window.location.pathname === "/projects") {
@@ -120,8 +132,12 @@ export default function Navbar() {
         setActiveSection("certificates");
         return;
       }
+      if (window.location.pathname === "/achievements") {
+        setActiveSection("achievements");
+        return;
+      }
 
-      const scrollPos = window.scrollY + 160;
+      const scrollPos = window.scrollY + 180;
 
       if (window.scrollY < 50) {
         setActiveSection("hero");
@@ -148,100 +164,163 @@ export default function Navbar() {
 
   // Sync activeSection on path changes
   useEffect(() => {
+    // Respect navigation lock - don't override explicit user click
+    if (navigationTargetRef.current) {
+      return;
+    }
+
+    const hash = window.location.hash;
+    
     if (currentPath === "/skills") {
       setActiveSection("skills");
     } else if (currentPath === "/education") {
       setActiveSection("education");
+    } else if (currentPath === "/experience") {
+      setActiveSection("experience");
     } else if (currentPath === "/projects") {
       setActiveSection("projects");
     } else if (currentPath === "/certificates") {
       setActiveSection("certificates");
-    } else {
-      const scrollPos = window.scrollY + 160;
-      if (window.scrollY < 50) {
-        setActiveSection("hero");
+    } else if (currentPath === "/achievements") {
+      setActiveSection("achievements");
+    } else if (currentPath === "/") {
+      // Check hash for Home sections - hash takes priority
+      if (hash === "#about") {
+        setActiveSection("about");
+      } else if (hash === "#contact") {
+        setActiveSection("contact");
       } else {
-        let found = false;
-        for (const item of NAV_ITEMS) {
-          const element = document.getElementById(item.id);
-          if (element) {
-            const top = element.offsetTop;
-            const height = element.offsetHeight;
-            if (scrollPos >= top && scrollPos < top + height) {
-              setActiveSection(item.id);
-              found = true;
-              break;
+        // No hash, use scroll position only for manual scrolling
+        const scrollPos = window.scrollY + 180;
+        if (window.scrollY < 50) {
+          setActiveSection("hero");
+        } else {
+          let found = false;
+          for (const item of NAV_ITEMS) {
+            const element = document.getElementById(item.id);
+            if (element) {
+              const top = element.offsetTop;
+              const height = element.offsetHeight;
+              if (scrollPos >= top && scrollPos < top + height) {
+                setActiveSection(item.id);
+                found = true;
+                break;
+              }
             }
           }
-        }
-        if (!found) {
-          setActiveSection("hero");
+          if (!found) {
+            setActiveSection("hero");
+          }
         }
       }
     }
   }, [currentPath]);
 
-  // Keyboard accessibility: Escape closes mobile menu
+  // Auto-scroll active item into view
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsMobileMenuOpen(false);
+    if (navListRef.current) {
+      const activeItem = navListRef.current.querySelector('[data-active="true"]');
+      if (activeItem) {
+        activeItem.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    }
+  }, [activeSection]);
 
   // Smooth scroll handler
   const handleNavClick = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
-    setIsMobileMenuOpen(false);
+
+    // Prevent duplicate navigation
+    const currentPath = window.location.pathname;
+    const targetPath = id === "hero" ? "/" : `/#${id}`;
 
     if (id === "skills") {
+      if (currentPath === "/skills") return;
       window.history.pushState(null, "", "/skills");
       window.dispatchEvent(new Event("pushstate"));
       return;
     }
 
     if (id === "education") {
+      if (currentPath === "/education") return;
       window.history.pushState(null, "", "/education");
       window.dispatchEvent(new Event("pushstate"));
       return;
     }
 
     if (id === "projects") {
+      if (currentPath === "/projects") return;
       window.history.pushState(null, "", "/projects");
       window.dispatchEvent(new Event("pushstate"));
       return;
     }
 
+    if (id === "experience") {
+      if (currentPath === "/experience") return;
+      window.history.pushState(null, "", "/experience");
+      window.dispatchEvent(new Event("pushstate"));
+      return;
+    }
+
     if (id === "certificates") {
+      if (currentPath === "/certificates") return;
       window.history.pushState(null, "", "/certificates");
       window.dispatchEvent(new Event("pushstate"));
       return;
     }
 
-    // For hero, about, contact:
-    const targetPath = id === "hero" ? "/" : `/#${id}`;
-
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", targetPath);
+    if (id === "achievements") {
+      if (currentPath === "/achievements") return;
+      window.history.pushState(null, "", "/achievements");
       window.dispatchEvent(new Event("pushstate"));
+      return;
+    }
+
+    // For hero, about, contact:
+    if (currentPath !== "/") {
+      // Navigating from another page to Home
+      if (id === "hero") {
+        navigationTargetRef.current = "hero";
+        setActiveSection("hero");
+        window.history.pushState(null, "", "/");
+        window.dispatchEvent(new Event("pushstate"));
+        // Release lock after page transition
+        setTimeout(() => {
+          navigationTargetRef.current = null;
+        }, 500);
+      } else if (id === "about" || id === "contact") {
+        navigationTargetRef.current = id;
+        setActiveSection(id);
+        window.history.pushState(null, "", `/#${id}`);
+        window.dispatchEvent(new Event("pushstate"));
+        // Release lock after page transition and scroll
+        setTimeout(() => {
+          navigationTargetRef.current = null;
+        }, 500);
+      }
     } else {
       // Already on "/"
-      window.history.pushState(null, "", targetPath);
-      window.dispatchEvent(new Event("pushstate"));
-
       if (id === "hero") {
+        navigationTargetRef.current = "hero";
+        setActiveSection("hero");
+        window.history.pushState(null, "", "/");
+        window.dispatchEvent(new Event("pushstate"));
         window.scrollTo({
           top: 0,
           behavior: "smooth"
         });
-        setActiveSection("hero");
       } else {
+        navigationTargetRef.current = id;
+        setActiveSection(id);
+        window.history.pushState(null, "", `/#${id}`);
+        window.dispatchEvent(new Event("pushstate"));
         const element = document.getElementById(id);
         if (element) {
-          const offset = 80; // height of floating navbar
+          const offset = 100; // height of sticky navbar + top-4 spacing + small gap
           const bodyRect = document.body.getBoundingClientRect().top;
           const elementRect = element.getBoundingClientRect().top;
           const elementPosition = elementRect - bodyRect;
@@ -251,22 +330,50 @@ export default function Navbar() {
             top: offsetPosition,
             behavior: "smooth"
           });
-          setActiveSection(id);
+
+          // Release lock when scroll ends using scrollend event
+          const handleScrollEnd = () => {
+            navigationTargetRef.current = null;
+          };
+
+          // Use scrollend if available, otherwise use debounced fallback
+          if ("onscrollend" in window) {
+            window.addEventListener("scrollend", handleScrollEnd, { once: true });
+          } else {
+            // Fallback: debounced scroll-end detection
+            const handleScroll = () => {
+              setTimeout(() => {
+                navigationTargetRef.current = null;
+                window.removeEventListener("scroll", handleScroll);
+              }, 150);
+            };
+            window.addEventListener("scroll", handleScroll);
+          }
         }
       }
     }
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300 pt-4 pointer-events-none">
+    <>
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+      <div className="sticky top-4 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300 pointer-events-none">
       <motion.nav
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`pointer-events-auto flex items-center justify-between w-full max-w-5xl rounded-[30px_50px_20px_40px] border-2 border-slate-950 bg-[#080808]/90 backdrop-blur-md shadow-[4px_4px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_rgba(255,255,255,0.15)] transition-all duration-300 relative overflow-hidden surface-dark ${
+        className={`pointer-events-auto flex items-center gap-3 w-fit mx-auto rounded-[30px_50px_20px_40px] border-2 border-slate-950 bg-[#080808]/90 backdrop-blur-md shadow-[4px_4px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_rgba(255,255,255,0.15)] transition-all duration-300 relative overflow-hidden surface-dark ${
           isScrolled 
-            ? "px-4 py-1.5 sm:px-6 sm:py-2 bg-[#080808]/95 scale-98 sm:scale-100" 
-            : "px-5 py-2.5 sm:px-8 sm:py-3"
+            ? "px-4 py-1.5 sm:px-5 sm:py-2 bg-[#080808]/95 scale-98 sm:scale-100" 
+            : "px-4 py-2 sm:px-5 sm:py-2.5"
         }`}
         role="navigation"
         aria-label="Primary Navigation"
@@ -274,25 +381,25 @@ export default function Navbar() {
         {/* Subtle halftone texture overlay in the bar */}
         <div className="absolute inset-0 manga-screentone opacity-15 pointer-events-none" />
 
-        {/* Left Side: Logo/Identity Mark */}
-        <a
-          href="#hero"
-          onClick={(e) => handleNavClick("hero", e)}
-          className="relative z-10 font-sans font-extrabold text-base sm:text-lg text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg py-1 px-2.5 cursor-pointer flex items-center gap-1 border-2 border-slate-950 dark:border-slate-800 bg-[#3b82f6] shadow-[2px_2px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-[1px_1px_0px_rgba(0,0,0,1)] transition-all"
+        {/* Navigation Links - Horizontal Scrollable */}
+        <ul 
+          ref={navListRef}
+          className="flex items-center gap-1 lg:gap-2 relative z-10 flex-1 overflow-x-auto overflow-y-hidden whitespace-nowrap flex-nowrap scrollbar-hide"
+          style={{
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            WebkitOverflowScrolling: 'touch'
+          }}
         >
-          SM<span className="text-[#FAF8F2]">.</span>
-        </a>
-
-        {/* Center: Desktop Navigation Links */}
-        <ul className="hidden md:flex items-center gap-1.5 lg:gap-3 relative z-10">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
-              <li key={item.id} className="relative">
+              <li key={item.id} className="relative flex-shrink-0">
                 <a
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(item.id, e)}
-                  className={`relative z-10 px-3.5 py-1.5 text-xs lg:text-sm font-mono tracking-tight font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full cursor-pointer flex items-center group ${
+                  data-active={isActive}
+                  className={`relative z-10 px-3.5 py-1.5 text-xs lg:text-sm font-mono tracking-tight font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full cursor-pointer flex items-center group select-none ${
                     isActive
                       ? "text-[#FAF8F2] font-extrabold"
                       : "text-muted hover:text-primary"
@@ -322,9 +429,8 @@ export default function Navbar() {
           })}
         </ul>
 
-        {/* Right Side: Theme Toggle, Admin Entry & Mobile Menu Trigger */}
-        <div className="flex items-center gap-2 relative z-10">
-          {/* Integrated Theme Toggle */}
+        {/* Right Side: Theme Toggle */}
+        <div className="flex items-center gap-2 relative z-10 flex-shrink-0">
           <button
             onClick={toggleTheme}
             className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-slate-950 bg-[#161618] text-[#A6A7AB] hover:text-[#3b82f6] hover:scale-105 active:scale-95 shadow-[2px_2px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_rgba(255,255,255,0.15)] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
@@ -348,102 +454,9 @@ export default function Navbar() {
               </div>
             </div>
           </button>
-
-          {/* Admin Login Entry Point */}
-          <button
-            onClick={() => {
-              const token = sessionStorage.getItem('portfolio-admin-token');
-              const targetPath = token ? '/admin' : '/admin/login';
-              window.history.pushState(null, "", targetPath);
-              window.dispatchEvent(new Event("pushstate"));
-            }}
-            className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-slate-950 bg-[#161618] text-[#A6A7AB] hover:text-[#3b82f6] hover:scale-105 active:scale-95 shadow-[2px_2px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_rgba(255,255,255,0.15)] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
-            aria-label="Admin"
-            title="Admin"
-          >
-            <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-
-          {/* Hamburger Menu Trigger for Mobile/Tablet */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="flex md:hidden items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-slate-950 bg-[#161618] text-[#A6A7AB] hover:text-[#3b82f6] shadow-[2px_2px_0px_rgba(0,0,0,1)] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-navigation-menu"
-          >
-            {isMobileMenuOpen ? (
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
-            ) : (
-              <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
-            )}
-          </button>
         </div>
       </motion.nav>
-
-      {/* Floating Animated Mobile Navigation Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            id="mobile-navigation-menu"
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="absolute top-22 left-4 right-4 bg-white/98 dark:bg-[#0A0A0B]/98 backdrop-blur-lg border-2 border-slate-950 dark:border-slate-800 shadow-[6px_6px_0px_rgba(0,0,0,1)] dark:shadow-[6px_6px_0px_rgba(255,255,255,0.15)] rounded-3xl p-6 pointer-events-auto md:hidden z-40 flex flex-col gap-2 relative overflow-hidden surface-paper dark:surface-dark"
-          >
-            {/* Halftone texture overlay inside mobile menu */}
-            <div className="absolute inset-0 manga-screentone opacity-15 pointer-events-none" />
-            
-            <div className="flex flex-col gap-2 w-full relative z-10">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    onClick={(e) => handleNavClick(item.id, e)}
-                    className={`w-full py-3 px-4 text-sm font-sans font-bold tracking-wide transition-all rounded-2xl flex items-center justify-between cursor-pointer border border-transparent group ${
-                      isActive
-                        ? "bg-[#3b82f6] text-[#FAF8F2] border-2 border-slate-950 shadow-[2px_2px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_rgba(255,255,255,1)]"
-                        : "text-muted hover:bg-slate-200/40 dark:hover:bg-slate-800/40 hover:text-primary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className={`font-mono text-xs transition-colors duration-300 ${
-                        isActive ? "text-[#FAF8F2]/90" : "text-muted group-hover:text-[#3b82f6]"
-                      }`}>{item.ch}</span>
-                      <span className={`transition-colors duration-300 ${
-                        isActive ? "text-[#FAF8F2]" : "text-muted group-hover:text-primary"
-                      }`}>{item.label}</span>
-                    </div>
-                    {isActive && (
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#FAF8F2] dark:bg-[#F2EFE7] border border-slate-950" />
-                    )}
-                  </a>
-                );
-              })}
-              
-              {/* Admin Entry in Mobile Menu */}
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  const token = sessionStorage.getItem('portfolio-admin-token');
-                  const targetPath = token ? '/admin' : '/admin/login';
-                  window.history.pushState(null, "", targetPath);
-                  window.dispatchEvent(new Event("pushstate"));
-                }}
-                className="w-full py-3 px-4 text-sm font-sans font-bold tracking-wide transition-all rounded-2xl flex items-center justify-between cursor-pointer border border-transparent text-muted hover:bg-slate-200/40 dark:hover:bg-slate-800/40 hover:text-primary"
-              >
-                <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
-                  <span>Admin</span>
-                </div>
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
+    </>
   );
 }

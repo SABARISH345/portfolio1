@@ -12,6 +12,8 @@ import {
   AlertCircle
 } from "lucide-react";
 import { getSkillIconMeta, hexToRgba } from "../utils/skillIcons";
+import SectionDivider from "./SectionDivider";
+import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 // Backend API skill type
 interface BackendSkill {
@@ -136,7 +138,7 @@ export default function Skills() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center">
+    <section id="skills" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 md:pb-12 flex flex-col items-center relative overflow-hidden min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
       
       {/* HEADER SECTION */}
       <div className="w-full text-center space-y-4 mb-12 sm:mb-16">
@@ -342,6 +344,13 @@ export default function Skills() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      
+      <SectionDivider 
+        sectionNumber={getSectionDivider(undefined, "skills").sectionNumber}
+        sectionName={getSectionDivider(undefined, "skills").sectionName}
+        centerText={getSectionDivider(undefined, "skills").centerText}
+        rightText={getSectionDivider(undefined, "skills").rightText}
+      />
+    </section>
   );
 }

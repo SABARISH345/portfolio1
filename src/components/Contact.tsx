@@ -167,7 +167,7 @@ export default function Contact({ profileData }: ContactProps) {
   return (
     <section
       id="contact"
-      className="pt-24 pb-8 md:pb-12 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full"
+      className="pt-8 pb-8 md:pb-12 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full"
       style={{ isolation: "isolate" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">

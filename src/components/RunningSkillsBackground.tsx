@@ -180,7 +180,7 @@ export default function RunningSkillsBackground() {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-0 w-[110vw] h-full overflow-hidden pointer-events-none select-none flex flex-col justify-between py-6 sm:py-10 transition-all duration-500 transform skew-y-[-4deg] -left-[5vw] running-bg-mask" style={{ height: '100%' }}>
+    <div className="fixed inset-0 z-0 w-full h-full overflow-hidden pointer-events-none select-none flex flex-col justify-between py-6 sm:py-10 transition-all duration-500 transform skew-y-[-4deg] running-bg-mask" style={{ height: '100%' }}>
       <style>{`
         @keyframes marquee-left {
           0% {

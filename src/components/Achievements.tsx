@@ -108,7 +108,7 @@ export default function Achievements() {
   };
 
   return (
-    <section id="achievements" className="pt-24 pb-8 md:pb-12 px-4 sm:px-6 lg:px-8 flex flex-col min-h-[calc(100vh-8rem)]">
+    <section id="achievements" className="pt-8 pb-8 md:pb-12 px-4 sm:px-6 lg:px-8 flex flex-col min-h-[calc(100vh-8rem)]">
       <div className="max-w-6xl mx-auto flex flex-col w-full">
         {/* Header */}
         <motion.div

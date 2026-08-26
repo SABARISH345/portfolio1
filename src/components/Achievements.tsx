@@ -10,7 +10,7 @@ import {
   Star,
   Search
 } from "lucide-react";
-import SectionDivider from "./SectionDivider";
+import GlobalFooter from "./GlobalFooter";
 import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 interface AchievementItem {
@@ -108,7 +108,7 @@ export default function Achievements() {
   };
 
   return (
-    <section id="achievements" className="pt-8 pb-8 md:pb-12 px-4 sm:px-6 lg:px-8 flex flex-col min-h-[calc(100vh-8rem)]">
+    <section id="achievements" className="pb-8 md:pb-12 px-4 sm:px-6 lg:px-8 flex flex-col min-h-[calc(100vh-8rem)]">
       <div className="max-w-6xl mx-auto flex flex-col w-full">
         {/* Header */}
         <motion.div
@@ -315,7 +315,7 @@ export default function Achievements() {
         )}
       </div>
       
-      <SectionDivider 
+      <GlobalFooter 
         sectionNumber={getSectionDivider(undefined, "achievements").sectionNumber}
         sectionName={getSectionDivider(undefined, "achievements").sectionName}
         centerText={getSectionDivider(undefined, "achievements").centerText}

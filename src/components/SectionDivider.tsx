@@ -9,10 +9,10 @@ interface SectionDividerProps {
 
 export default function SectionDivider({ sectionNumber, sectionName, centerText, rightText }: SectionDividerProps) {
   return (
-    <footer className="mt-auto mb-4 py-3 border-t border-[var(--border-footer)]">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-[var(--text-footer)] font-mono text-xs uppercase tracking-widest">
-        <span>{sectionNumber} // {sectionName}</span>
-        <span>{centerText}</span>
+    <footer className="w-full py-4 border-t border-[var(--border-footer)]">
+      <div className="grid grid-cols-3 items-center gap-4 text-[var(--text-footer)] font-mono text-xs uppercase tracking-widest">
+        <span className="text-left">{sectionNumber} // {sectionName}</span>
+        <span className="text-center">{centerText}</span>
         <span className="text-right">{rightText}</span>
       </div>
     </footer>

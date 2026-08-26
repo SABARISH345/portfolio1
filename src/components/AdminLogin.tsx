@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Shield
 } from "lucide-react";
+import GlobalFooter from "./GlobalFooter";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -83,11 +84,12 @@ export default function AdminLogin() {
   };
 
   return (
-    <section className="scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-24 md:py-28 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full flex items-center justify-center" style={{ isolation: "isolate" }}>
+    <>
+      <section className="relative overflow-hidden bg-transparent text-[var(--text-main)] w-full flex flex-col min-h-[100dvh]" style={{ isolation: "isolate" }}>
       {/* Subtle manga screen texture overlay */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(59,130,246,0.02)_49%,rgba(59,130,246,0.02)_51%,transparent_52%)] [background-size:40px_40px] z-0" />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 flex-1 flex items-start justify-center pt-[clamp(2rem,8vh,5rem)] pb-[clamp(1rem,3vh,2rem)]">
         
         {/* LOGIN FORM CARD - Matching Connect form styling */}
         <motion.div
@@ -217,6 +219,16 @@ export default function AdminLogin() {
           </motion.form>
         </motion.div>
       </div>
+      
+      <div className="mt-auto">
+        <GlobalFooter 
+          sectionNumber="ADMIN"
+          sectionName="ACCESS"
+          centerText="SECURE LOGIN"
+          rightText="PORTFOLIO"
+        />
+      </div>
     </section>
+    </>
   );
 }

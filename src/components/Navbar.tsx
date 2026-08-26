@@ -104,7 +104,34 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Scrollspy to set active link
+  // Set active section based on current route
+  useEffect(() => {
+    const pathToSectionMap: Record<string, string> = {
+      "/skills": "skills",
+      "/education": "education",
+      "/experience": "experience",
+      "/projects": "projects",
+      "/certificates": "certificates",
+      "/achievements": "achievements",
+      "/contact": "contact",
+    };
+
+    if (currentPath in pathToSectionMap) {
+      setActiveSection(pathToSectionMap[currentPath]);
+    } else if (currentPath === "/") {
+      setActiveSection("hero");
+    } else if (currentPath.startsWith("/#")) {
+      // Extract hash and set active section accordingly
+      const hash = currentPath.substring(2); // Remove "/#"
+      if (hash === "about" || hash === "contact" || hash === "hero") {
+        setActiveSection(hash);
+      } else {
+        setActiveSection("hero");
+      }
+    }
+  }, [currentPath]);
+
+  // Scrollspy to set active link (only for home page)
   useEffect(() => {
     const handleScrollSpy = () => {
       // Respect programmatic navigation lock
@@ -112,28 +139,8 @@ export default function Navbar() {
         return;
       }
 
-      if (window.location.pathname === "/skills") {
-        setActiveSection("skills");
-        return;
-      }
-      if (window.location.pathname === "/education") {
-        setActiveSection("education");
-        return;
-      }
-      if (window.location.pathname === "/experience") {
-        setActiveSection("experience");
-        return;
-      }
-      if (window.location.pathname === "/projects") {
-        setActiveSection("projects");
-        return;
-      }
-      if (window.location.pathname === "/certificates") {
-        setActiveSection("certificates");
-        return;
-      }
-      if (window.location.pathname === "/achievements") {
-        setActiveSection("achievements");
+      // Only use scrollspy on home page (with or without hash)
+      if (currentPath !== "/" && !currentPath.startsWith("/#")) {
         return;
       }
 
@@ -160,15 +167,10 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScrollSpy);
     return () => window.removeEventListener("scroll", handleScrollSpy);
-  }, []);
+  }, [currentPath]);
 
   // Sync activeSection on path changes
   useEffect(() => {
-    // Respect navigation lock - don't override explicit user click
-    if (navigationTargetRef.current) {
-      return;
-    }
-
     const hash = window.location.hash;
     
     if (currentPath === "/skills") {
@@ -185,12 +187,19 @@ export default function Navbar() {
       setActiveSection("achievements");
     } else if (currentPath === "/") {
       // Check hash for Home sections - hash takes priority
+      // Don't respect navigation lock here - we want to sync immediately on route change
       if (hash === "#about") {
         setActiveSection("about");
       } else if (hash === "#contact") {
         setActiveSection("contact");
+      } else if (hash === "#hero" || hash === "") {
+        setActiveSection("hero");
       } else {
         // No hash, use scroll position only for manual scrolling
+        // Respect navigation lock for scroll-based updates only
+        if (navigationTargetRef.current) {
+          return;
+        }
         const scrollPos = window.scrollY + 180;
         if (window.scrollY < 50) {
           setActiveSection("hero");
@@ -297,10 +306,32 @@ export default function Navbar() {
         setActiveSection(id);
         window.history.pushState(null, "", `/#${id}`);
         window.dispatchEvent(new Event("pushstate"));
-        // Release lock after page transition and scroll
+        // Scroll immediately after navigation
         setTimeout(() => {
-          navigationTargetRef.current = null;
-        }, 500);
+          const element = document.getElementById(id);
+          if (element) {
+            const offset = 80; // height of sticky navbar
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = element.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+              top: offsetPosition,
+              behavior: "smooth"
+            });
+          }
+          // Release lock after scroll
+          const handleScrollEnd = () => {
+            window.removeEventListener("scrollend", handleScrollEnd);
+            navigationTargetRef.current = null;
+          };
+          window.addEventListener("scrollend", handleScrollEnd);
+          // Fallback timeout in case scrollend doesn't fire
+          setTimeout(() => {
+            navigationTargetRef.current = null;
+          }, 1000);
+        }, 100);
       }
     } else {
       // Already on "/"
@@ -320,7 +351,7 @@ export default function Navbar() {
         window.dispatchEvent(new Event("pushstate"));
         const element = document.getElementById(id);
         if (element) {
-          const offset = 100; // height of sticky navbar + top-4 spacing + small gap
+          const offset = 80; // height of sticky navbar
           const bodyRect = document.body.getBoundingClientRect().top;
           const elementRect = element.getBoundingClientRect().top;
           const elementPosition = elementRect - bodyRect;

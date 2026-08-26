@@ -27,6 +27,7 @@ import {
 import { getSkillIconMeta, hexToRgba } from "../utils/skillIcons";
 import { ProfileData, SectionDividers } from "../types";
 import { DEFAULT_SECTION_DIVIDERS } from "../utils/sectionDividerDefaults";
+import GlobalFooter from "./GlobalFooter";
 
 // Helper function to get readable label for education level
 const getEducationLevelLabel = (level: string): string => {
@@ -3835,7 +3836,8 @@ export default function AdminDashboard() {
   };
 
   return (
-    <section className="scroll-mt-24 sm:scroll-mt-28 pt-6 sm:pt-10 md:pt-14 pb-16 sm:pb-20 md:pb-24 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full" style={{ isolation: "isolate" }}>
+    <>
+      <section className="relative overflow-hidden bg-transparent text-[var(--text-main)] w-full" style={{ isolation: "isolate" }}>
       {/* Subtle manga screen texture overlay */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(59,130,246,0.02)_49%,rgba(59,130,246,0.02)_51%,transparent_52%)] [background-size:40px_40px] z-0" />
       
@@ -11079,5 +11081,13 @@ export default function AdminDashboard() {
         )}
       </div>
     </section>
+    
+    <GlobalFooter 
+      sectionNumber="ADMIN"
+      sectionName="DASHBOARD"
+      centerText="MANAGE CONTENT"
+      rightText="PORTFOLIO"
+    />
+    </>
   );
 }

@@ -16,7 +16,7 @@ import {
   RefreshCw,
   AlertCircle
 } from "lucide-react";
-import SectionDivider from "./SectionDivider";
+import GlobalFooter from "./GlobalFooter";
 import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 // Backend API education type
@@ -174,7 +174,7 @@ export default function Education() {
   };
 
   return (
-    <section id="education" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 md:pb-12 flex flex-col items-center relative overflow-hidden min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
+    <section id="education" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col items-center relative overflow-hidden min-h-[calc(100vh-8rem)]" style={{ isolation: "isolate" }}>
       
       {/* HEADER SECTION */}
       <div className="w-full text-center space-y-4 mb-16 relative z-10">
@@ -365,7 +365,7 @@ export default function Education() {
         </motion.div>
       )}
       
-      <SectionDivider 
+      <GlobalFooter 
         sectionNumber={getSectionDivider(undefined, "education").sectionNumber}
         sectionName={getSectionDivider(undefined, "education").sectionName}
         centerText={getSectionDivider(undefined, "education").centerText}

@@ -188,7 +188,7 @@ export default function Hero({ profileData, staticData, profileFetchCompleted }:
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-transparent text-[var(--text-main)] px-4 pt-7 md:pt-7 lg:pt-8 pb-8 md:pb-12 w-full"
+      className="relative overflow-hidden bg-transparent text-[var(--text-main)] px-4 w-full min-h-[calc(100vh-6rem)] flex flex-col"
       style={{ isolation: "isolate" }}
     >
       {/* Dynamic Skewed Background Running Skills Marquee */}
@@ -199,7 +199,7 @@ export default function Hero({ profileData, staticData, profileFetchCompleted }:
 
       {/* Responsive Grid Layout Container */}
       <div 
-        className="relative z-10 w-full max-w-[95vw] lg:max-w-[92vw] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-16 items-center justify-between"
+        className="relative z-10 w-full max-w-[95vw] lg:max-w-[92vw] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-16 items-center justify-between flex-1"
       >
         
         {/* LEFT COLUMN: OPEN IDENTITY AREA (No heavy card container) */}
@@ -386,12 +386,14 @@ export default function Hero({ profileData, staticData, profileFetchCompleted }:
 
       </div>
       
-      <SectionDivider 
-        sectionNumber={getSectionDivider(profileData?.sectionDividers, "hero").sectionNumber}
-        sectionName={getSectionDivider(profileData?.sectionDividers, "hero").sectionName}
-        centerText={getSectionDivider(profileData?.sectionDividers, "hero").centerText}
-        rightText={getSectionDivider(profileData?.sectionDividers, "hero").rightText}
-      />
+      <div className="mt-auto">
+        <SectionDivider 
+          sectionNumber={getSectionDivider(profileData?.sectionDividers, "hero").sectionNumber}
+          sectionName={getSectionDivider(profileData?.sectionDividers, "hero").sectionName}
+          centerText={getSectionDivider(profileData?.sectionDividers, "hero").centerText}
+          rightText={getSectionDivider(profileData?.sectionDividers, "hero").rightText}
+        />
+      </div>
     </section>
   );
 }

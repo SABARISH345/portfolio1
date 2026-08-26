@@ -13,7 +13,7 @@ export default function SkillsManagementPlaceholder() {
   };
 
   return (
-    <section className="scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-24 md:py-28 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full flex items-center justify-center" style={{ isolation: "isolate" }}>
+    <section className="py-16 sm:py-24 md:py-28 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full flex items-center justify-center" style={{ isolation: "isolate" }}>
       {/* Subtle manga screen texture overlay */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(59,130,246,0.02)_49%,rgba(59,130,246,0.02)_51%,transparent_52%)] [background-size:40px_40px] z-0" />
       

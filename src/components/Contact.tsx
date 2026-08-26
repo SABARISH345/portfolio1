@@ -14,8 +14,6 @@ import {
 } from "lucide-react";
 import { PORTFOLIO_CONFIG } from "../data/portfolioData";
 import { ProfileData } from "../types";
-import SectionDivider from "./SectionDivider";
-import { getSectionDivider } from "../utils/sectionDividerDefaults";
 
 interface ContactProps {
   profileData: ProfileData | null;
@@ -167,7 +165,7 @@ export default function Contact({ profileData }: ContactProps) {
   return (
     <section
       id="contact"
-      className="pt-8 pb-8 md:pb-12 relative overflow-hidden bg-transparent text-[var(--text-main)] w-full"
+      className="relative overflow-hidden bg-transparent text-[var(--text-main)] w-full"
       style={{ isolation: "isolate" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
@@ -520,13 +518,6 @@ export default function Contact({ profileData }: ContactProps) {
         </div>
 
       </div>
-      
-      <SectionDivider 
-        sectionNumber={getSectionDivider(profileData?.sectionDividers, "contact").sectionNumber}
-        sectionName={getSectionDivider(profileData?.sectionDividers, "contact").sectionName}
-        centerText={getSectionDivider(profileData?.sectionDividers, "contact").centerText}
-        rightText={getSectionDivider(profileData?.sectionDividers, "contact").rightText}
-      />
     </section>
   );
 }

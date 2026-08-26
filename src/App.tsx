@@ -51,7 +51,7 @@ export default function App() {
         const scrollToSection = () => {
           const element = document.getElementById(id);
           if (element) {
-            const offset = 100; // height of sticky navbar + top-4 spacing + small gap
+            const offset = 80; // height of sticky navbar
             const bodyRect = document.body.getBoundingClientRect().top;
             const elementRect = element.getBoundingClientRect().top;
             const elementPosition = elementRect - bodyRect;
@@ -156,7 +156,7 @@ export default function App() {
     <div className="min-h-screen w-full bg-[var(--background-app)] text-[var(--text-main)] flex flex-col font-sans relative">
       {!isAdminRoute && <Navbar />}
       
-      <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-8 lg:p-12">
+      <main className="flex-grow flex flex-col items-center justify-start pt-6 px-4 sm:px-8 lg:px-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPath}

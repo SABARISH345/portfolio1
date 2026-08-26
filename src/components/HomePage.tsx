@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import Hero from "./Hero";
 import About from "./About";
 import Contact from "./Contact";
+import GlobalFooter from "./GlobalFooter";
 import { ProfileData } from "../types";
 import { PORTFOLIO_CONFIG } from "../data/portfolioData";
 
@@ -48,6 +49,12 @@ export default function HomePage({ profileData, profileFetchCompleted }: HomePag
       <Hero profileData={profileData} staticData={PORTFOLIO_CONFIG} profileFetchCompleted={profileFetchCompleted} />
       <About profileData={profileData} />
       <Contact profileData={profileData} />
+      <GlobalFooter 
+        sectionNumber={profileData?.sectionDividers?.contact?.sectionNumber || "09"}
+        sectionName={profileData?.sectionDividers?.contact?.sectionName || "CONTACT SECTION"}
+        centerText={profileData?.sectionDividers?.contact?.centerText || "LET'S BUILD SOMETHING MEANINGFUL"}
+        rightText={profileData?.sectionDividers?.contact?.rightText || "GET IN TOUCH"}
+      />
     </>
   );
 }
